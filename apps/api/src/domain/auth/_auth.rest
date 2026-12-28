@@ -1,0 +1,55 @@
+@baseUrl = http://localhost:3000
+@authUrl = {{baseUrl}}/v1/auth
+@accessToken = {{login.response.body.$.data.token}}
+
+### Login as an administrator
+# @name login
+POST {{authUrl}}/login
+Content-Type: application/json
+
+{
+  "phone": "{{phone}}",
+  "password": "{{password}}"
+}
+
+### Create a user without changing the administrator session
+POST {{authUrl}}/register
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "phone": "{{newPhone}}",
+  "password": "{{newPassword}}",
+  "name": "Example",
+  "relationship": "WIFE",
+  "role": "customer"
+}
+
+### Current user
+GET {{authUrl}}/me
+Authorization: Bearer {{accessToken}}
+
+### Refresh
+POST {{authUrl}}/refresh
+
+### Request a password reset OTP (only accounts with email can receive it)
+POST {{authUrl}}/otp-code
+Content-Type: application/json
+
+{
+  "email": "{{email}}"
+}
+
+### Reset password
+# @prompt otp Enter a fresh OTP from the test inbox.
+POST {{authUrl}}/reset-password
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{newPassword}}",
+  "code": "{{otp}}"
+}
+
+### Log out
+POST {{authUrl}}/logout
