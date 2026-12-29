@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftRightIcon, BellIcon, HouseIcon, SettingsIcon } from '@lucide/vue';
+import { ArrowLeftRightIcon, BellIcon, HouseIcon, SettingsIcon, WalletIcon } from '@lucide/vue';
 import { onBeforeUnmount } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -64,6 +64,12 @@ onBeforeUnmount(() => settingsDialog?.close());
           active-class="bg-secondary text-foreground"
           >Thu chi</RouterLink
         >
+        <RouterLink
+          :to="{ name: 'ledgers' }"
+          class="rounded-lg px-4 py-3 text-muted-foreground hover:bg-accent"
+          active-class="bg-secondary text-foreground"
+          >Sổ tài sản</RouterLink
+        >
         <Button variant="ghost" class="min-h-11" @click="openSettings">
           <SettingsIcon aria-hidden="true" />
           Cài đặt
@@ -81,7 +87,7 @@ onBeforeUnmount(() => settingsDialog?.close());
       aria-label="Điều hướng trên điện thoại"
       class="fixed inset-x-0 bottom-0 z-40 border-t bg-background pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] sm:hidden"
     >
-      <div class="mx-auto grid max-w-md grid-cols-3 px-4 py-2">
+      <div class="mx-auto grid max-w-md grid-cols-4 px-4 py-2">
         <RouterLink
           :to="{ name: 'home' }"
           class="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium text-muted-foreground hover:bg-accent"
@@ -97,6 +103,14 @@ onBeforeUnmount(() => settingsDialog?.close());
         >
           <ArrowLeftRightIcon class="size-5" aria-hidden="true" />
           Thu chi
+        </RouterLink>
+        <RouterLink
+          :to="{ name: 'ledgers' }"
+          class="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium text-muted-foreground hover:bg-accent"
+          active-class="bg-secondary text-foreground"
+        >
+          <WalletIcon class="size-5" aria-hidden="true" />
+          Sổ tài sản
         </RouterLink>
         <Button
           type="button"

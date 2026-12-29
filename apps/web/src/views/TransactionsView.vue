@@ -100,6 +100,12 @@ function userName(userId: number) {
               <p class="truncate text-xs text-muted-foreground">
                 {{ item.note || 'Không có ghi chú' }}
               </p>
+              <RouterLink
+                v-if="item.ledgerId !== null && item.ledgerId !== undefined"
+                :to="{ name: 'ledgers' }"
+                class="inline-flex min-h-11 items-center text-xs underline"
+                >Giao dịch sổ tài sản · sửa trong sổ</RouterLink
+              >
             </div>
           </li>
         </ul>

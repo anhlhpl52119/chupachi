@@ -10,6 +10,7 @@ export interface Transaction {
   transactionDate: string;
   note: string | null;
   labelIds: number[];
+  ledgerId: number | null;
   createdAt: string;
   updatedAt: string;
 }

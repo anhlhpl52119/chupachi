@@ -28,6 +28,12 @@ export const router = createRouter({
       component: () => import('@/views/TransactionsView.vue'),
     },
     {
+      path: '/ledgers',
+      name: 'ledgers',
+      meta: { requiresAuth: true, title: 'Sổ tài sản' },
+      component: () => import('@/views/LedgersView.vue'),
+    },
+    {
       path: '/login',
       name: 'login',
       meta: { layout: false },
