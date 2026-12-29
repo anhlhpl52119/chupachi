@@ -42,6 +42,7 @@ export class LedgerRepository {
 
     return query.execute();
   }
+
   async create(body: CreateBody) {
     const row = await this.db
       .insertInto('ledgers')
@@ -50,6 +51,7 @@ export class LedgerRepository {
       .executeTakeFirstOrThrow();
     return (await this.list(row.id))[0]!;
   }
+
   async update(id: number, name: string) {
     const row = await this.db
       .updateTable('ledgers')
@@ -59,6 +61,7 @@ export class LedgerRepository {
       .executeTakeFirst();
     return row ? (await this.list(id))[0] : undefined;
   }
+
   async remove(id: number) {
     return !!(await this.db
       .deleteFrom('ledgers')
@@ -66,6 +69,7 @@ export class LedgerRepository {
       .returning('id')
       .executeTakeFirst());
   }
+
   private movements(db: Executor, ledgerId: number, movementId?: number) {
     let query = db
       .selectFrom('ledger_transactions as m')
@@ -102,9 +106,11 @@ export class LedgerRepository {
 
     return query;
   }
+
   listMovements(ledgerId: number) {
     return this.movements(this.db, ledgerId).orderBy('m.id', 'desc').execute();
   }
+
   async saveMovement(
     ledgerId: number,
     body: MovementBody,
@@ -214,6 +220,7 @@ export class LedgerRepository {
     };
     return existingTrx ? save(existingTrx) : this.db.transaction().execute(save);
   }
+
   async removeMovement(ledgerId: number, movementId: number) {
     return this.db.transaction().execute(async (trx) => {
       const ledger = await trx

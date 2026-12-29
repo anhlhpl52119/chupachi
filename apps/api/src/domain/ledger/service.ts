@@ -9,21 +9,25 @@ export class LedgerService {
     private readonly app: FastifyInstance,
     private readonly repo: LedgerRepository,
   ) {}
+
   list() {
     return this.repo.list();
   }
+
   async get(id: number) {
     const ledger = (await this.repo.list(id))[0];
     if (!ledger) throw this.app.httpErrors.notFound('Ledger not found');
 
     return ledger;
   }
+
   async create(body: CreateBody) {
     const name = body.name.trim();
     if (!name) throw this.app.httpErrors.badRequest('Ledger name is required');
 
     return this.repo.create({ ...body, name });
   }
+
   async update(id: number, name: string) {
     name = name.trim();
     if (!name) throw this.app.httpErrors.badRequest('Ledger name is required');
@@ -33,10 +37,12 @@ export class LedgerService {
 
     return ledger;
   }
+
   async listMovements(id: number) {
     await this.get(id);
     return this.repo.listMovements(id);
   }
+
   async saveMovement(id: number, body: MovementBody, userId: number, movementId?: number) {
     try {
       body = normalizeMovement(body);
@@ -69,6 +75,7 @@ export class LedgerService {
       throw error;
     }
   }
+
   async removeMovement(id: number, movementId: number) {
     const result = await this.repo.removeMovement(id, movementId);
     if (result === 'ledger-not-found') throw this.app.httpErrors.notFound('Ledger not found');
@@ -76,6 +83,7 @@ export class LedgerService {
     if (result === 'movement-not-found')
       throw this.app.httpErrors.notFound('Ledger transaction not found');
   }
+
   async remove(id: number) {
     try {
       if (!(await this.repo.remove(id))) throw this.app.httpErrors.notFound('Ledger not found');

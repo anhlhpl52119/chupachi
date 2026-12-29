@@ -8,8 +8,8 @@ POST {{authUrl}}/login
 Content-Type: application/json
 
 {
-  "phone": "{{phone}}",
-  "password": "{{password}}"
+  "phone": "{{$dotenv AUTH_USER_NAME}}",
+  "password": "{{$dotenv AUTH_USER_PW}}"
 }
 
 ### Create a user without changing the administrator session

@@ -37,11 +37,13 @@ type Client = {
   DELETE(path: string, options: object): Result<unknown>;
 };
 const client = api as unknown as Client;
+
 async function checked<T>(result: Result<unknown>): Promise<T> {
   const { response, data } = await result;
   if (!response.ok) throw new Error('Transaction request failed');
   return data as T;
 }
+
 export const transactions = {
   list: (query: { from: string; to: string; userId?: number; labelIds?: string }) =>
     checked<TransactionList>(client.GET('/v1/transactions/', { params: { query } })),

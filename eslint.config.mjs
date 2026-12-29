@@ -3,6 +3,8 @@ import { vueTsConfigs, withVueTs } from '@vue/eslint-config-typescript';
 import pluginVue from 'eslint-plugin-vue';
 import { globalIgnores } from 'eslint/config';
 
+import linesBetweenCallableMembers from './eslint-rules/lines-between-callable-members.mjs';
+
 export default withVueTs(
   { rootDir: import.meta.dirname },
   globalIgnores([
@@ -18,7 +20,25 @@ export default withVueTs(
     name: 'chupachi/typescript-and-vue',
     files: ['**/*.{ts,mts,cts,tsx,vue}'],
     extends: [vueTsConfigs.recommended],
+    plugins: {
+      '@stylistic': stylistic,
+      chupachi: { rules: { 'lines-between-callable-members': linesBetweenCallableMembers } },
+    },
     rules: {
+      '@stylistic/padding-line-between-statements': [
+        'error',
+        { blankLine: 'always', prev: 'function', next: '*' },
+        { blankLine: 'always', prev: '*', next: 'function' },
+      ],
+      'chupachi/lines-between-callable-members': 'error',
+      'no-nested-ternary': 'error',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'ConditionalExpression > ConditionalExpression.test',
+          message: 'Do not nest ternary expressions.',
+        },
+      ],
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', ignoreRestSiblings: true },
@@ -27,11 +47,22 @@ export default withVueTs(
   },
   pluginVue.configs['flat/essential'],
   {
+    name: 'chupachi/vue-template-readability',
+    files: ['**/*.vue'],
+    rules: {
+      'vue/no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'ConditionalExpression > ConditionalExpression.test, ConditionalExpression > ConditionalExpression.consequent, ConditionalExpression > ConditionalExpression.alternate',
+          message: 'Do not nest ternary expressions.',
+        },
+      ],
+    },
+  },
+  {
     name: 'chupachi/api-typed-lint',
     files: ['apps/api/**/*.{ts,mts,cts,tsx}'],
-    plugins: {
-      '@stylistic': stylistic,
-    },
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
@@ -39,6 +70,8 @@ export default withVueTs(
       '@stylistic/padding-line-between-statements': [
         'error',
         { blankLine: 'always', prev: 'if', next: '*' },
+        { blankLine: 'always', prev: 'function', next: '*' },
+        { blankLine: 'always', prev: '*', next: 'function' },
       ],
       '@typescript-eslint/no-floating-promises': [
         'error',

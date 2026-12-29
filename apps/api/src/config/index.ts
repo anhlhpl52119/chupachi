@@ -225,7 +225,8 @@ const parseStorageConnection = (): Pick<
   const normalizedEndpoint = rawEndpoint.includes('://') ? rawEndpoint : `http://${rawEndpoint}`;
   const parsedEndpoint = new URL(normalizedEndpoint);
   const useSSL = parsedEndpoint.protocol === 'https:';
-  const port = parsedEndpoint.port ? Number(parsedEndpoint.port) : useSSL ? 443 : 80;
+  const defaultPort = useSSL ? 443 : 80;
+  const port = parsedEndpoint.port ? Number(parsedEndpoint.port) : defaultPort;
   const internalEndpoint = `${useSSL ? 'https' : 'http'}://${parsedEndpoint.hostname}${
     parsedEndpoint.port ? `:${parsedEndpoint.port}` : ''
   }`;
