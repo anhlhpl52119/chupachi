@@ -1,73 +1,101 @@
 import { Decimal } from 'decimal.js';
 import type { FastifyInstance } from 'fastify';
 
-import { TransactionRepository } from './repository';
-import type { CreateBody, UpdateBody } from './schema';
+import type TransactionRepository from './repository';
+import type { CreateTransaction, TransactionListQuery, UpdateTransaction } from './types';
 
-export class TransactionService {
+class TransactionService {
   constructor(
     private readonly app: FastifyInstance,
     private readonly repo: TransactionRepository,
   ) {}
-  list(query: { from?: string; to?: string; userId?: number; labelIds?: string }) {
-    if (query.from && query.to && query.from > query.to)
+
+  public listTransactions(query: TransactionListQuery) {
+    if (query.from && query.to && query.from > query.to) {
       throw this.app.httpErrors.badRequest('from must not be after to');
+    }
 
     const labelIds = query.labelIds
       ? query.labelIds.split(',').map((value) => {
           const id = new Decimal(value);
-          if (id.greaterThan(2147483647)) throw this.app.httpErrors.badRequest('Invalid label id');
+          if (id.greaterThan(2147483647)) {
+            throw this.app.httpErrors.badRequest('Invalid label id');
+          }
 
           return id.toNumber();
         })
       : [];
-    return this.repo.list({ ...query, labelIds });
+    return this.repo.listTransactions({ ...query, labelIds });
   }
-  async save(body: CreateBody | UpdateBody, userId: number, id?: number) {
-    if (new Decimal(body.amount).greaterThan('9223372036854775807'))
+
+  public async saveTransaction(
+    body: CreateTransaction | UpdateTransaction,
+    userId: number,
+    id?: number,
+  ) {
+    if (new Decimal(body.amount).greaterThan('9223372036854775807')) {
       throw this.app.httpErrors.badRequest('Amount exceeds bigint range');
-
-    const linked = body.ledgerId != null;
-    if (
-      linked !== (body.unit != null && body.quantity != null) ||
-      (!linked && (body.unit != null || body.quantity != null))
-    )
-      throw this.app.httpErrors.badRequest('Ledger, unit and quantity must be provided together');
-
-    if (body.quantity != null && new Decimal(body.quantity).lte(0))
-      throw this.app.httpErrors.badRequest('Quantity must be positive');
+    }
 
     try {
-      const record = await this.repo.save({ ...body, userId: body.userId ?? userId }, id);
-      if (!record) throw this.app.httpErrors.notFound('Transaction not found');
+      const record = await this.repo.saveTransaction(
+        { ...body, userId: body.userId ?? userId },
+        id,
+      );
+      if (!record) {
+        throw this.app.httpErrors.notFound('Transaction not found');
+      }
+
+      if (record === 'linked') this.throwLinkedConflict();
 
       return record;
     } catch (error) {
       return this.mapError(error);
     }
   }
-  labels() {
-    return this.repo.labels();
+
+  public listLabels() {
+    return this.repo.listLabels();
   }
-  users() {
-    return this.repo.users();
+
+  public listUsers() {
+    return this.repo.listUsers();
   }
-  async addLabel(name: string) {
+
+  public async createLabel(name: string) {
     const trimmed = name.trim();
-    if (!trimmed) throw this.app.httpErrors.badRequest('Label name is required');
+    if (!trimmed) {
+      throw this.app.httpErrors.badRequest('Label name is required');
+    }
 
     try {
-      return await this.repo.addLabel(trimmed);
+      return await this.repo.createLabel(trimmed);
     } catch (error) {
       return this.mapError(error);
     }
   }
-  async removeLabel(id: number) {
-    if (!(await this.repo.removeLabel(id))) throw this.app.httpErrors.notFound('Label not found');
+
+  public async deleteLabel(id: number) {
+    if (!(await this.repo.deleteLabel(id))) {
+      throw this.app.httpErrors.notFound('Label not found');
+    }
   }
-  async remove(id: number) {
-    if (!(await this.repo.remove(id))) throw this.app.httpErrors.notFound('Transaction not found');
+
+  public async deleteTransaction(id: number) {
+    const result = await this.repo.deleteTransaction(id);
+    if (result === 'linked') this.throwLinkedConflict();
+
+    if (!result) throw this.app.httpErrors.notFound('Transaction not found');
   }
+
+  private throwLinkedConflict(): never {
+    const conflict = this.app.httpErrors.conflict(
+      'Edit or delete this transaction through its ledger',
+    );
+    conflict.code = 'LINKED_LEDGER_TRANSACTION';
+    throw conflict;
+  }
+
   private mapError(error: unknown): never {
     if (typeof error === 'object' && error !== null && 'code' in error) {
       if (error.code === '23505') {
@@ -76,15 +104,19 @@ export class TransactionService {
         throw conflict;
       }
 
-      if (error.code === '23503')
+      if (error.code === '23503') {
         throw this.app.httpErrors.badRequest(
           'Unknown user, label or ledger, or ledger unit mismatch',
         );
+      }
 
-      if (error.code === '23514' || error.code === '22003')
+      if (error.code === '23514' || error.code === '22003') {
         throw this.app.httpErrors.badRequest('Invalid ledger quantity');
+      }
     }
 
     throw error;
   }
 }
+
+export default TransactionService;

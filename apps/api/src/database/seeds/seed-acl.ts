@@ -1,8 +1,8 @@
 import type { Kysely } from 'kysely';
 import type { DB } from 'kysely-codegen';
 
-import { ALL_PERMISSIONS, PERMISSION_CATALOG, ROLE_PRESETS } from '../acl';
-import { createDatabase } from './connection.js';
+import { ALL_PERMISSIONS, PERMISSION_CATALOG, ROLE_PRESETS } from '../../acl/index.js';
+import { createDatabase } from '../connection.js';
 
 /**
  * Reconcile the code-defined ACL vocabulary into the database:

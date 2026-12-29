@@ -1,10 +1,10 @@
 import type { Kysely } from 'kysely';
 import type { DB } from 'kysely-codegen';
 
-import conf from '../config';
-import { Relationship } from '../domain/auth/identity';
-import { hashPassword } from '../utils/password';
-import { createDatabase } from './connection.js';
+import conf from '../../config/index.js';
+import { Relationship } from '../../domain/auth/identity.js';
+import { hashPassword } from '../../utils/password.js';
+import { createDatabase } from '../connection.js';
 
 /** Development-only provisioning. Existing accounts, including passwords, are never changed. */
 export async function seedAdmin(db: Kysely<DB>): Promise<void> {

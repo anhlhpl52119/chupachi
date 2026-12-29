@@ -182,8 +182,10 @@ db-reset:
 ## db-seed: Sync ACL catalog to DB and ensure the seed admin exists
 db-seed:
 	@echo "Seeding ACL and admin user..."
-	@bun src/database/seed-acl.ts
-	@bun src/database/seed-admin.ts
+	@bun src/database/seeds/seed-acl.ts
+	@bun src/database/seeds/seed-admin.ts
+	@bun src/database/seeds/seed-transaction.ts
+	@bun src/database/seeds/seed-ledger.ts
 
 ## db-types: Generate TypeScript database types from the live schema
 db-types:
@@ -208,7 +210,7 @@ db-shell:
 
 ## db-drop: Drop and recreate the development database
 db-drop:
-	@CID=$$(docker ps -aq -f name=db) ; \
+	@CID=$$(docker ps -aq -f name=database) ; \
 	test -n "$$CID" || (echo "db container not found or not running" && exit 1) ; \
 	docker exec $$CID sh -c 'PGPASSWORD="$(DB_PASSWORD)" dropdb -U "$(DB_USER)" -h localhost -p 5432 --if-exists --force "$(DB_NAME)"' ; \
 	docker exec $$CID sh -c 'PGPASSWORD="$(DB_PASSWORD)" createdb -U "$(DB_USER)" -h localhost -p 5432 "$(DB_NAME)"'

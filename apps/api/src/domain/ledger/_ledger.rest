@@ -1,0 +1,85 @@
+@baseUrl = http://localhost:3000
+@ledgerUrl = {{baseUrl}}/v1/ledgers
+@accessToken = {{login.response.body.$.data.token}}
+@ledgerId = {{createLedger.response.body.$.id}}
+@transactionId = {{createMovement.response.body.$.transactionId}}
+
+### Login (requires transaction.read and transaction.write permissions)
+# @name login
+POST {{baseUrl}}/v1/auth/login
+Content-Type: application/json
+
+{
+  "phone": "{{phone}}",
+  "password": "{{password}}"
+}
+
+### List ledgers
+GET {{ledgerUrl}}/
+Authorization: Bearer {{accessToken}}
+
+### Create a cash savings ledger
+# @name createLedger
+POST {{ledgerUrl}}/
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "REST savings",
+  "type": "saving",
+  "unit": "CASH"
+}
+
+### Get the created ledger
+GET {{ledgerUrl}}/{{ledgerId}}
+Authorization: Bearer {{accessToken}}
+
+### Rename the ledger
+PUT {{ledgerUrl}}/{{ledgerId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "REST savings updated"
+}
+
+### List ledger movements
+GET {{ledgerUrl}}/{{ledgerId}}/transactions
+Authorization: Bearer {{accessToken}}
+
+### Create a movement (amount and quantity must be strings)
+# @name createMovement
+POST {{ledgerUrl}}/{{ledgerId}}/transactions
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "direction": "increase",
+  "quantity": "100000",
+  "amount": "100000",
+  "transactionDate": "2026-01-01",
+  "note": "REST example",
+  "labelIds": []
+}
+
+### Update the movement
+PUT {{ledgerUrl}}/{{ledgerId}}/transactions/{{transactionId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "direction": "increase",
+  "quantity": "150000",
+  "amount": "150000",
+  "transactionDate": "2026-01-01",
+  "note": "Updated REST example",
+  "labelIds": []
+}
+
+### Delete the movement
+DELETE {{ledgerUrl}}/{{ledgerId}}/transactions/{{transactionId}}
+Authorization: Bearer {{accessToken}}
+
+### Delete the ledger (must be unreferenced)
+DELETE {{ledgerUrl}}/{{ledgerId}}
+Authorization: Bearer {{accessToken}}

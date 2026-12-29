@@ -83,7 +83,12 @@ const configureServer = async <Server extends RawServerBase>(instance: FastifyIn
         error: true,
         statusCode,
         message: error.message,
-        ...(['LABEL_EXISTS', 'LEDGER_IN_USE'].includes(error.code ?? '')
+        ...([
+          'LABEL_EXISTS',
+          'LEDGER_IN_USE',
+          'LINKED_LEDGER_TRANSACTION',
+          'LEDGER_OPENING_EXISTS',
+        ].includes(error.code ?? '')
           ? { code: error.code }
           : {}),
       });

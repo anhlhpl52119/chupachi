@@ -7,8 +7,10 @@ import {
 } from 'kysely/migration';
 
 import { createDatabase } from './connection';
-import { seedAcl } from './seed-acl';
-import { seedAdmin } from './seed-admin';
+import { seedAcl } from './seeds/seed-acl';
+import { seedAdmin } from './seeds/seed-admin';
+import { seedLedger } from './seeds/seed-ledger';
+import { seedTransaction } from './seeds/seed-transaction';
 
 class CustomFileMigrationProvider implements MigrationProvider {
   constructor(private readonly folder: string) {}
@@ -93,7 +95,8 @@ const run = async (command: Command) => {
         console.log('Seeding...');
         await seedAcl(db);
         await seedAdmin(db);
-
+        await seedTransaction(db);
+        await seedLedger(db);
         return;
       }
     }

@@ -1,0 +1,78 @@
+@baseUrl = http://localhost:3000
+@transactionUrl = {{baseUrl}}/v1/transactions
+@accessToken = {{login.response.body.$.data.token}}
+@transactionId = {{createTransaction.response.body.$.id}}
+@userId = {{createTransaction.response.body.$.userId}}
+@labelId = {{createLabel.response.body.$.id}}
+
+### Login (requires transaction.read and transaction.write permissions)
+# @name login
+POST {{baseUrl}}/v1/auth/login
+Content-Type: application/json
+
+{
+  "phone": "{{phone}}",
+  "password": "{{password}}"
+}
+
+### List transactions
+GET {{transactionUrl}}/
+Authorization: Bearer {{accessToken}}
+
+### List transactions with filters
+GET {{transactionUrl}}/?from=2026-01-01&to=2026-12-31&userId={{userId}}&labelIds={{labelId}}
+Authorization: Bearer {{accessToken}}
+
+### List transaction users
+GET {{transactionUrl}}/users
+Authorization: Bearer {{accessToken}}
+
+### List labels
+GET {{transactionUrl}}/labels
+Authorization: Bearer {{accessToken}}
+
+### Create a label
+# @name createLabel
+POST {{transactionUrl}}/labels
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "REST example"
+}
+
+### Create a transaction
+# @name createTransaction
+POST {{transactionUrl}}/
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "type": "outcome",
+  "amount": "100000",
+  "transactionDate": "2026-01-01",
+  "note": "REST example",
+  "labelIds": []
+}
+
+### Update the transaction
+PUT {{transactionUrl}}/{{transactionId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "userId": {{userId}},
+  "type": "outcome",
+  "amount": "150000",
+  "transactionDate": "2026-01-01",
+  "note": "Updated REST example",
+  "labelIds": [{{labelId}}]
+}
+
+### Delete the transaction
+DELETE {{transactionUrl}}/{{transactionId}}
+Authorization: Bearer {{accessToken}}
+
+### Delete the label after removing references
+DELETE {{transactionUrl}}/labels/{{labelId}}
+Authorization: Bearer {{accessToken}}
