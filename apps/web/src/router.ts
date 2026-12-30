@@ -34,6 +34,12 @@ export const router = createRouter({
       component: () => import('@/views/LedgersView.vue'),
     },
     {
+      path: '/chat',
+      name: 'chat',
+      meta: { requiresAuth: true, title: 'Trợ lý' },
+      component: () => import('@/views/ChatView.vue'),
+    },
+    {
       path: '/login',
       name: 'login',
       meta: { layout: false },

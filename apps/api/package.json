@@ -22,6 +22,7 @@
     "@fastify/swagger": "^9.8.1",
     "@fastify/under-pressure": "^9.1.0",
     "@scalar/fastify-api-reference": "^1.62.8",
+    "ai": "^7.1.23",
     "argon2": "^0.44.0",
     "close-with-grace": "^2.5.0",
     "decimal.js": "^10.6.0",
@@ -32,7 +33,8 @@
     "nodemailer": "^9.0.3",
     "pg": "^8.23.1",
     "pg-boss": "^12.26.0",
-    "typebox": "^1.3.6"
+    "typebox": "^1.3.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@fastify/type-provider-typebox": "^6.3.1",

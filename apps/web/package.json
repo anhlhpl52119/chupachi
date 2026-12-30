@@ -12,9 +12,11 @@
     "type-check": "vue-tsc --build"
   },
   "dependencies": {
+    "@ai-sdk/vue": "^4.0.213",
     "@fontsource-variable/geist": "^5.3.1",
     "@lucide/vue": "^1.91.0",
     "@vueuse/core": "^15.1.0",
+    "ai": "^7.1.23",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "dayjs": "^1.11.23",

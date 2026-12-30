@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
 
+import agentsRoutes from './domain/agents/routes';
 import authRoutes from './domain/auth/routes';
 import rootRoutes from './domain/base/routes';
 import galleryRoutes from './domain/gallery/routes';
@@ -14,6 +15,7 @@ const routes: FastifyPluginAsync = async (app: FastifyInstance) => {
 
   await app.register(rootRoutes);
   await app.register(authRoutes, { prefix: '/v1/auth' });
+  await app.register(agentsRoutes, { prefix: '/v1/agents' });
   await app.register(galleryRoutes, { prefix: '/v1/gallery' });
   await app.register(queueRoutes, { prefix: '/v1/queue' });
   await app.register(transactionRoutes, { prefix: '/v1/transactions' });

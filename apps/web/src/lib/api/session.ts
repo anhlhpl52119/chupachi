@@ -171,6 +171,29 @@ export function createApiSession(
     });
   }
 
+  // Refresh before sending; never replay a potentially side-effecting chat request.
+  async function fetchChat(input: RequestInfo | URL, init?: RequestInit) {
+    const request = new Request(input, {
+      ...init,
+      credentials: 'include',
+      redirect: 'error',
+      cache: 'no-store',
+    });
+    const url = new URL(request.url);
+    if (
+      url.origin !== apiOrigin ||
+      !/\/v1\/agents\/(?:chat|conversations(?:\/[0-9a-f-]{36})?)$/.test(url.pathname)
+    ) {
+      throw new SessionError('forbidden');
+    }
+    if (transitions || !access) throw new SessionError('transition');
+    const startedIn = generation;
+    await waitForRefresh(refresh(), request.signal);
+    if (generation !== startedIn || transitions || !access) throw new SessionError('transition');
+    request.headers.set('Authorization', `Bearer ${access.token}`);
+    return fetchRequest(request);
+  }
+
   const api = createClient<paths>({
     ...options,
     async fetch(request) {
@@ -244,6 +267,7 @@ export function createApiSession(
     api,
     publicApi,
     session: {
+      fetchChat,
       isAuthenticated: readonly(isAuthenticated),
       restoreFailed: readonly(restoreFailed),
       currentUser: readonly(currentUser),

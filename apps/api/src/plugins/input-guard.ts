@@ -1,6 +1,12 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import fp from 'fastify-plugin';
 
+declare module 'fastify' {
+  interface FastifyContextConfig {
+    inputGuardSkipBody?: boolean;
+  }
+}
+
 /**
  * Defense-in-depth for public write endpoints: rejects request bodies,
  * query strings, and params containing HTML/script-looking content before
@@ -11,7 +17,7 @@ const SUSPICIOUS_PATTERNS = [/[<>]/, /javascript\s*:/i, /\bon[a-z]+\s*=/i];
 
 const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH']);
 
-const containsSuspiciousContent = (value: unknown, seen = new Set<object>()): boolean => {
+export const containsSuspiciousContent = (value: unknown, seen = new Set<object>()): boolean => {
   if (typeof value === 'string') {
     return SUSPICIOUS_PATTERNS.some((pattern) => pattern.test(value));
   }
@@ -42,7 +48,7 @@ async function inputGuard(app: FastifyInstance) {
     }
 
     if (
-      containsSuspiciousContent(req.body) ||
+      (!req.routeOptions.config.inputGuardSkipBody && containsSuspiciousContent(req.body)) ||
       containsSuspiciousContent(req.query) ||
       containsSuspiciousContent(req.params)
     ) {
