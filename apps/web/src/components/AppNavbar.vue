@@ -12,7 +12,7 @@ import SettingsDialogContent from '@/components/SettingsDialogContent.vue';
 import { Button } from '@/components/ui/button';
 import { useDialog } from '@/composables/useDialog';
 
-defineProps<{ mobile?: boolean }>();
+defineProps<{ mobile?: boolean; inFlow?: boolean }>();
 const { showDialog } = useDialog();
 let settingsDialog: { close: () => void } | undefined;
 
@@ -44,7 +44,7 @@ const links = [
     :aria-label="mobile ? 'Điều hướng trên điện thoại' : 'Điều hướng chính'"
     :class="
       mobile
-        ? 'fixed inset-x-0 bottom-0 z-40 border-t bg-background pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] sm:hidden'
+        ? `${inFlow ? 'relative shrink-0' : 'fixed inset-x-0 bottom-0'} z-40 border-t bg-background pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] sm:hidden`
         : 'hidden sm:block'
     "
   >

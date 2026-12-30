@@ -9,8 +9,14 @@ const route = useRoute();
 </script>
 
 <template>
-  <div class="min-h-dvh bg-background text-foreground">
-    <header class="pt-[env(safe-area-inset-top)]">
+  <div
+    :class="
+      route.name === 'chat'
+        ? 'flex h-dvh flex-col overflow-hidden bg-background text-foreground'
+        : 'min-h-dvh bg-background text-foreground'
+    "
+  >
+    <header v-if="route.name !== 'chat'" class="pt-[env(safe-area-inset-top)]">
       <div
         class="mx-auto flex min-h-8 max-w-5xl items-center justify-between gap-4 px-5 pr-[max(1.25rem,env(safe-area-inset-right))] pl-[max(1.25rem,env(safe-area-inset-left))] sm:px-8"
       >
@@ -33,11 +39,15 @@ const route = useRoute();
     </div>
 
     <div
-      class="pr-[env(safe-area-inset-right)] pb-[calc(5rem+env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] sm:pb-0"
+      :class="
+        route.name === 'chat'
+          ? 'flex min-h-0 flex-1 flex-col pt-[env(safe-area-inset-top)] sm:pt-0'
+          : 'pr-[env(safe-area-inset-right)] pb-[calc(5rem+env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] sm:pb-0'
+      "
     >
       <slot />
     </div>
 
-    <AppNavbar mobile />
+    <AppNavbar mobile :in-flow="route.name === 'chat'" />
   </div>
 </template>
