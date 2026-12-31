@@ -33,7 +33,6 @@ export const router = createRouter({
       meta: { requiresAuth: true, title: 'Sổ tài sản' },
       component: () => import('@/views/LedgersView.vue'),
     },
-    { path: '/chat', redirect: { name: 'home' } },
     {
       path: '/login',
       name: 'login',

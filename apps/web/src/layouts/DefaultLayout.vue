@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { BellIcon, MessageCircleIcon } from '@lucide/vue';
-import { ref, watch } from 'vue';
+import { onUnmounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 import AppNavbar from '@/components/AppNavbar.vue';
@@ -13,15 +13,12 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from '@/components/ui/drawer';
+import { useChatDrawer } from '@/composables/useChatDrawer';
 
 const route = useRoute();
-const chatOpen = ref(false);
-watch(
-  () => route.fullPath,
-  () => {
-    chatOpen.value = false;
-  },
-);
+const { isOpen: chatOpen, close: closeChat } = useChatDrawer();
+watch(() => route.fullPath, closeChat);
+onUnmounted(closeChat);
 </script>
 
 <template>
@@ -75,7 +72,7 @@ watch(
       >
         <DrawerTitle class="sr-only">Trợ lý Chupachi</DrawerTitle>
         <DrawerDescription class="sr-only">Cùng bạn ghi chép thu chi.</DrawerDescription>
-        <ChatPanel @navigate="chatOpen = false" />
+        <ChatPanel @navigate="closeChat" />
       </DrawerContent>
     </Drawer>
   </div>
