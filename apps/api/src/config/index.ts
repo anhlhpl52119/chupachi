@@ -20,6 +20,7 @@ const EnvSchema = Type.Object({
 
   HOST: Type.String({ default: '0.0.0.0' }),
   PORT: Type.Number({ default: 3000, minimum: 1, maximum: 65535 }),
+  CORS_ORIGINS: Type.String({ default: '' }),
 
   SERVER_TLS_CERT: Type.Optional(Type.String()),
   SERVER_TLS_KEY: Type.Optional(Type.String()),
@@ -285,7 +286,9 @@ const config: AppConfig = {
     publicKeyBase64: env.JWT_PUBLIC_KEY || '',
   },
   cors: {
-    origin: [],
+    origin: env.CORS_ORIGINS.split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
     methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
     allowedHeaders: [
       'Content-Type',
