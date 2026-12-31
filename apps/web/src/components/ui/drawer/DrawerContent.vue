@@ -2,7 +2,13 @@
 import { reactiveOmit } from '@vueuse/core';
 import { cn } from 'cn';
 import type { DrawerContentEmits, DrawerContentProps } from 'reka-ui';
-import { DrawerContent, DrawerHandle, DrawerPortal, useForwardPropsEmits } from 'reka-ui';
+import {
+  DrawerContent,
+  DrawerHandle,
+  DrawerPortal,
+  useForwardExpose,
+  useForwardPropsEmits,
+} from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 
 import DrawerOverlay from './DrawerOverlay.vue';
@@ -20,12 +26,24 @@ const emits = defineEmits<DrawerContentEmits>();
 const delegatedProps = reactiveOmit(props, 'class', 'showHandle');
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits);
+
+function resetSwipe() {
+  const element = currentElement.value;
+  if (!(element instanceof HTMLElement)) return;
+  element.style.removeProperty('--drawer-swipe-movement-x');
+  element.style.removeProperty('--drawer-swipe-movement-y');
+  element.removeAttribute('data-swipe-dismissed');
+}
+
+defineExpose({ resetSwipe });
+const { forwardRef, currentElement } = useForwardExpose();
 </script>
 
 <template>
   <DrawerPortal>
     <DrawerOverlay />
     <DrawerContent
+      :ref="forwardRef"
       data-slot="drawer-content"
       v-bind="{ ...$attrs, ...forwarded }"
       :class="

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { BellIcon, MessageCircleIcon } from '@lucide/vue';
-import { onUnmounted, watch } from 'vue';
+import { onUnmounted, useTemplateRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 import AppNavbar from '@/components/AppNavbar.vue';
@@ -17,6 +17,11 @@ import { useChatDrawer } from '@/composables/useChatDrawer';
 
 const route = useRoute();
 const { isOpen: chatOpen, close: closeChat } = useChatDrawer();
+const chatDrawerContent = useTemplateRef('chatDrawerContent');
+// Force-mount preserves an active chat, but Reka retains the dismissal offset.
+watch(chatOpen, (open) => {
+  if (open) chatDrawerContent.value?.resetSwipe();
+});
 watch(() => route.fullPath, closeChat);
 onUnmounted(closeChat);
 </script>
@@ -65,6 +70,7 @@ onUnmounted(closeChat);
         </Button>
       </DrawerTrigger>
       <DrawerContent
+        ref="chatDrawerContent"
         :style="{ display: chatOpen ? undefined : 'none' }"
         force-mount
         :show-handle="false"

@@ -12,7 +12,7 @@ import { useLocalStorage } from '@vueuse/core';
 import { DefaultChatTransport, isToolUIPart, type UIMessage } from 'ai';
 import { nanoid } from 'nanoid';
 import { DrawerHandle } from 'reka-ui';
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -27,6 +27,12 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from '@/components/ui/input-group';
 import { Message, MessageContent } from '@/components/ui/message';
 import { session } from '@/lib/api';
 import { chatRequest, streamFinished, toolFields, toolStatus } from '@/lib/chat-history';
@@ -51,10 +57,11 @@ const notice = ref('');
 const turn = ref<'working' | 'finished' | 'uncertain'>('finished');
 const statusLabels = { recorded: 'Đã ghi', working: 'Đang xử lý', uncertain: 'Chưa xác nhận' };
 const currentTurnStart = ref(-1);
-const viewport = ref<HTMLElement | null>(null);
-const composer = ref<HTMLTextAreaElement | null>(null);
+const viewport = useTemplateRef('viewport');
+const composer = useTemplateRef('composer');
 const following = ref(true);
 let expiredDuringSend = false;
+
 const { messages, status, error, sendMessage, clearError, stop } = useChat({
   generateId: nanoid,
   onFinish: (event) => {
@@ -100,9 +107,10 @@ const awaiting = computed(
 
 function suggest(text: string) {
   input.value = text;
-  composer.value?.focus();
+  const textarea = composer.value?.querySelector('textarea');
+  textarea?.focus();
   void nextTick(() => {
-    composer.value?.setSelectionRange(text.length, text.length);
+    textarea?.setSelectionRange(text.length, text.length);
   });
 }
 
@@ -456,33 +464,28 @@ function startNew() {
         <ArrowDownIcon aria-hidden="true" />
       </Button>
     </div>
-    <form class="shrink-0 border-t bg-background px-4 py-3 sm:px-6" @submit.prevent="submit">
-      <div
-        class="flex items-end gap-2 rounded-2xl border bg-background p-2 focus-within:ring-2 focus-within:ring-ring"
-      >
-        <label for="chat-input" class="sr-only">Tin nhắn</label
-        ><textarea
+    <form ref="composer" class="shrink-0 p-4" @submit.prevent="submit">
+      <InputGroup class="rounded-2xl">
+        <InputGroupInput
           id="chat-input"
-          ref="composer"
           v-model="input"
-          rows="2"
-          maxlength="8000"
+          maxlength="500"
           :disabled="disabled"
           placeholder="Nhập khoản thu hoặc chi…"
-          class="field-sizing-content max-h-32 min-h-11 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent px-2 py-2.5 text-base outline-none placeholder:text-muted-foreground disabled:opacity-50"
-        /><Button
-          type="submit"
-          size="icon"
-          class="size-11 shrink-0 rounded-xl"
-          aria-label="Gửi tin nhắn"
-          :disabled="disabled || !input.trim()"
-        >
-          <ArrowUpIcon aria-hidden="true" />
-        </Button>
-      </div>
-      <p class="mt-2 text-center text-xs text-muted-foreground">
-        Kiểm tra thông tin trước khi gửi.
-      </p>
+        />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton
+            variant="default"
+            type="submit"
+            class="rounded-full"
+            size="icon-xs"
+            aria-label="Gửi tin nhắn"
+            :disabled="disabled || !input.trim()"
+          >
+            <ArrowUpIcon aria-hidden="true" />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
     </form>
   </main>
 </template>
