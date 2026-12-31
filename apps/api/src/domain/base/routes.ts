@@ -5,13 +5,13 @@ import BaseHandler from './handlers';
 import { RouteSchema } from './schema';
 
 const routes: FastifyPluginAsync = async (app: FastifyInstance) => {
-  const baseHandler = new BaseHandler(app);
+  const h = new BaseHandler(app);
 
   app.route({
     method: 'GET',
     url: '/',
     schema: RouteSchema.base,
-    handler: baseHandler.base,
+    handler: h.base,
   });
 
   // cache introspection is debug tooling — full admins only
@@ -20,7 +20,7 @@ const routes: FastifyPluginAsync = async (app: FastifyInstance) => {
     url: '/otp',
     onRequest: app.auth.can(Permission.SYSTEM_ADMIN),
     schema: RouteSchema.arrayofString,
-    handler: baseHandler.otpKeys,
+    handler: h.otpKeys,
   });
 
   app.route({
@@ -28,7 +28,7 @@ const routes: FastifyPluginAsync = async (app: FastifyInstance) => {
     url: '/cache',
     onRequest: app.auth.can(Permission.SYSTEM_ADMIN),
     schema: RouteSchema.cacheData,
-    handler: baseHandler.cacheData,
+    handler: h.cacheData,
   });
 
   app.route({
@@ -36,7 +36,7 @@ const routes: FastifyPluginAsync = async (app: FastifyInstance) => {
     url: '/flush',
     onRequest: app.auth.can(Permission.SYSTEM_ADMIN),
     schema: RouteSchema.flushCache,
-    handler: baseHandler.flushCache,
+    handler: h.flushCache,
   });
 };
 

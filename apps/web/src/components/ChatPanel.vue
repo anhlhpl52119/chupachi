@@ -2,14 +2,16 @@
 import { useChat } from '@ai-sdk/vue';
 import {
   ArrowDownIcon,
+  ArrowLeftIcon,
   ArrowUpIcon,
   ChevronDownIcon,
-  PlusIcon,
+  MessageCirclePlusIcon,
   ReceiptTextIcon,
 } from '@lucide/vue';
 import { useLocalStorage } from '@vueuse/core';
 import { DefaultChatTransport, isToolUIPart, type UIMessage } from 'ai';
 import { nanoid } from 'nanoid';
+import { DrawerHandle } from 'reka-ui';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -17,6 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { Bubble, BubbleContent } from '@/components/ui/bubble';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { DrawerClose } from '@/components/ui/drawer';
 import {
   Empty,
   EmptyDescription,
@@ -27,6 +30,8 @@ import {
 import { Message, MessageContent } from '@/components/ui/message';
 import { session } from '@/lib/api';
 import { chatRequest, streamFinished, toolFields, toolStatus } from '@/lib/chat-history';
+
+const emit = defineEmits<{ navigate: [] }>();
 
 const botAvatar = `${import.meta.env.BASE_URL}bots/A1.svg`;
 const input = ref('');
@@ -225,28 +230,28 @@ function startNew() {
 
 <template>
   <main class="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
-    <header class="flex shrink-0 items-center gap-3 border-b px-4 py-3 sm:px-6">
-      <img
-        :src="botAvatar"
-        alt=""
-        width="44"
-        height="44"
-        class="size-11 shrink-0 rounded-2xl object-cover"
-      />
-      <div class="min-w-0 flex-1">
-        <h1 class="truncate font-semibold">Trợ lý Chupachi</h1>
-        <p class="text-xs text-muted-foreground">Cùng bạn ghi chép thu chi</p>
-      </div>
+    <header
+      class="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b px-3 pt-[env(safe-area-inset-top)] sm:pt-0"
+    >
+      <DrawerClose as-child>
+        <Button type="button" variant="ghost" size="icon" class="size-11" aria-label="Đóng trợ lý">
+          <ArrowLeftIcon aria-hidden="true" />
+        </Button>
+      </DrawerClose>
+      <DrawerHandle class="flex h-11 w-24 touch-none items-center justify-center">
+        <span class="h-1 w-12 rounded-full bg-muted-foreground/40" />
+      </DrawerHandle>
       <Button
         type="button"
-        variant="outline"
+        variant="ghost"
         size="icon"
-        class="size-11 shrink-0"
+        class="size-11 justify-self-end"
         aria-label="Bắt đầu hội thoại mới"
         :disabled="busy"
         @click="startNew"
-        ><PlusIcon aria-hidden="true"
-      /></Button>
+      >
+        <MessageCirclePlusIcon aria-hidden="true" />
+      </Button>
     </header>
     <div class="relative min-h-0 flex-1">
       <section
@@ -274,21 +279,23 @@ function startNew() {
           "
           class="flex h-full justify-center border-0 px-2"
         >
-          <EmptyHeader
-            ><EmptyMedia>
+          <EmptyHeader>
+            <EmptyMedia>
               <img
                 :src="botAvatar"
                 alt=""
                 width="64"
                 height="64"
                 class="size-16 rounded-2xl object-cover"
-              /> </EmptyMedia
-            ><EmptyTitle class="text-xl font-semibold tracking-tight"
+              />
+            </EmptyMedia>
+            <EmptyTitle class="text-xl font-semibold tracking-tight"
               >Ghi thu chi thật dễ dàng</EmptyTitle
-            ><EmptyDescription
+            >
+            <EmptyDescription
               >Cho mình biết loại giao dịch, số tiền và ngày bạn muốn ghi.</EmptyDescription
-            ></EmptyHeader
-          >
+            >
+          </EmptyHeader>
           <div class="mt-5 flex flex-wrap justify-center gap-2">
             <Button variant="outline" class="min-h-11" @click="suggest('Ghi khoản chi ')"
               >Ghi khoản chi</Button
@@ -326,9 +333,11 @@ function startNew() {
                   :variant="message.role === 'user' ? 'secondary' : 'ghost'"
                   :align="message.role === 'user' ? 'end' : 'start'"
                   class="max-w-[90%]"
-                  ><BubbleContent
+                >
+                  <BubbleContent
                     class="text-sm leading-relaxed [overflow-wrap:anywhere] break-words whitespace-pre-wrap"
-                    >{{ part.text
+                  >
+                    {{ part.text
                     }}<span
                       v-if="
                         message.role === 'assistant' &&
@@ -339,18 +348,22 @@ function startNew() {
                         partIndex === message.parts.length - 1
                       "
                       aria-hidden="true"
-                      class="ml-0.5 inline-block h-4 w-0.5 animate-pulse bg-foreground align-middle motion-reduce:animate-none" /></BubbleContent
-                ></Bubble>
+                      class="ml-0.5 inline-block h-4 w-0.5 animate-pulse bg-foreground align-middle motion-reduce:animate-none"
+                    />
+                  </BubbleContent>
+                </Bubble>
                 <Collapsible
                   v-else-if="isToolUIPart(part) && part.type === 'tool-createTransaction'"
                   class="w-full max-w-sm rounded-xl border bg-card"
                 >
                   <CollapsibleTrigger
                     class="group flex min-h-14 w-full items-center gap-2 px-3 text-left"
-                    ><ReceiptTextIcon class="size-4 shrink-0" aria-hidden="true" /><span
+                  >
+                    <ReceiptTextIcon class="size-4 shrink-0" aria-hidden="true" /><span
                       class="min-w-0 flex-1 font-medium"
                       >Ghi giao dịch</span
-                    ><Badge variant="secondary">{{
+                    >
+                    <Badge variant="secondary">{{
                       statusLabels[
                         toolStatus(
                           part.state,
@@ -359,14 +372,16 @@ function startNew() {
                           turn,
                         )
                       ]
-                    }}</Badge
-                    ><ChevronDownIcon
+                    }}</Badge>
+                    <ChevronDownIcon
                       class="size-4 shrink-0 group-data-[state=open]:rotate-180 motion-safe:transition-transform"
                       aria-hidden="true"
-                  /></CollapsibleTrigger>
+                    />
+                  </CollapsibleTrigger>
                   <CollapsibleContent
                     class="flex flex-col gap-2 border-t px-3 py-3 text-sm text-muted-foreground"
-                    ><p>
+                  >
+                    <p>
                       {{ toolFields(part.input).join(' · ') || 'Thông tin đang được chuẩn bị.' }}
                     </p>
                     <p
@@ -383,10 +398,12 @@ function startNew() {
                     </p>
                     <RouterLink
                       :to="{ name: 'transactions' }"
+                      @click="emit('navigate')"
                       class="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4"
-                      >Kiểm tra Thu chi</RouterLink
-                    ></CollapsibleContent
-                  >
+                    >
+                      Kiểm tra Thu chi</RouterLink
+                    >
+                  </CollapsibleContent>
                 </Collapsible>
               </template>
             </MessageContent>
@@ -412,8 +429,9 @@ function startNew() {
             </p>
             <RouterLink
               :to="{ name: 'transactions' }"
+              @click="emit('navigate')"
               class="mt-2 inline-flex min-h-11 items-center font-medium underline underline-offset-4"
-              >Kiểm tra Thu chi</RouterLink
+              >Kiểm tra Thu chi </RouterLink
             ><Button
               v-if="!notice"
               type="button"
@@ -434,8 +452,9 @@ function startNew() {
         class="absolute right-5 bottom-3 size-11 rounded-full shadow-md"
         aria-label="Đến tin nhắn mới nhất"
         @click="jumpToLatest"
-        ><ArrowDownIcon aria-hidden="true"
-      /></Button>
+      >
+        <ArrowDownIcon aria-hidden="true" />
+      </Button>
     </div>
     <form class="shrink-0 border-t bg-background px-4 py-3 sm:px-6" @submit.prevent="submit">
       <div
@@ -457,8 +476,9 @@ function startNew() {
           class="size-11 shrink-0 rounded-xl"
           aria-label="Gửi tin nhắn"
           :disabled="disabled || !input.trim()"
-          ><ArrowUpIcon aria-hidden="true"
-        /></Button>
+        >
+          <ArrowUpIcon aria-hidden="true" />
+        </Button>
       </div>
       <p class="mt-2 text-center text-xs text-muted-foreground">
         Kiểm tra thông tin trước khi gửi.

@@ -9,21 +9,22 @@ import { RouteSchema } from './schema';
 const routes: FastifyPluginAsync = async (app: FastifyInstance) => {
   const repo = new TransactionRepository(app.db);
   const svc = new TransactionService(app, repo);
-  const agentHandler = new AgentHandler(app, svc);
+  const h = new AgentHandler(app, svc);
 
   app.route({
     method: 'POST',
     url: '/conversations',
     onRequest: app.auth.can(Permission.TRANSACTION_WRITE),
     schema: RouteSchema.create,
-    handler: agentHandler.create,
+    handler: h.create,
   });
+
   app.route({
     method: 'GET',
     url: '/conversations/:conversationId',
     onRequest: app.auth.can(Permission.TRANSACTION_WRITE),
     schema: RouteSchema.get,
-    handler: agentHandler.get,
+    handler: h.get,
   });
 
   app.route({
@@ -47,7 +48,7 @@ const routes: FastifyPluginAsync = async (app: FastifyInstance) => {
     },
     onRequest: app.auth.can(Permission.TRANSACTION_WRITE),
     schema: RouteSchema.chat,
-    handler: agentHandler.chat,
+    handler: h.chat,
   });
 };
 

@@ -9,35 +9,35 @@ import AuthService from './service';
 const routes: FastifyPluginAsync = async (app: FastifyInstance) => {
   const repo = new AuthRepository(app.db);
   const svc = new AuthService(app, repo);
-  const authHandler = new AuthHandler(app, svc, repo);
+  const h = new AuthHandler(app, svc, repo);
 
   app.route({
     method: 'POST',
     url: '/register',
     onRequest: app.auth.can(Permission.SYSTEM_ADMIN),
     schema: RouteSchema.register,
-    handler: authHandler.register,
+    handler: h.register,
   });
 
   app.route({
     method: 'POST',
     url: '/login',
     schema: RouteSchema.login,
-    handler: authHandler.login,
+    handler: h.login,
   });
 
   app.route({
     method: 'POST',
     url: '/refresh',
     schema: RouteSchema.refresh,
-    handler: authHandler.refresh,
+    handler: h.refresh,
   });
 
   app.route({
     method: 'POST',
     url: '/logout',
     schema: RouteSchema.logout,
-    handler: authHandler.logout,
+    handler: h.logout,
   });
 
   app.route({
@@ -45,7 +45,7 @@ const routes: FastifyPluginAsync = async (app: FastifyInstance) => {
     url: '/logout-all',
     onRequest: app.authenticate,
     schema: RouteSchema.logoutAll,
-    handler: authHandler.logoutAll,
+    handler: h.logoutAll,
   });
 
   app.route({
@@ -53,21 +53,21 @@ const routes: FastifyPluginAsync = async (app: FastifyInstance) => {
     url: '/me',
     onRequest: app.authenticate,
     schema: RouteSchema.me,
-    handler: authHandler.me,
+    handler: h.me,
   });
 
   app.route({
     method: 'POST',
     url: '/otp-code',
     schema: RouteSchema.requestOTP,
-    handler: authHandler.requestOTP,
+    handler: h.requestOTP,
   });
 
   app.route({
     method: 'POST',
     url: '/reset-password',
     schema: RouteSchema.resetPassword,
-    handler: authHandler.resetPassword,
+    handler: h.resetPassword,
   });
 };
 

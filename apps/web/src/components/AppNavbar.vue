@@ -1,18 +1,12 @@
 <script setup lang="ts">
-import {
-  ArrowLeftRightIcon,
-  HouseIcon,
-  MessageCircleIcon,
-  SettingsIcon,
-  WalletIcon,
-} from '@lucide/vue';
+import { ArrowLeftRightIcon, HouseIcon, SettingsIcon, WalletIcon } from '@lucide/vue';
 import { onBeforeUnmount } from 'vue';
 
 import SettingsDialogContent from '@/components/SettingsDialogContent.vue';
 import { Button } from '@/components/ui/button';
 import { useDialog } from '@/composables/useDialog';
 
-defineProps<{ mobile?: boolean; inFlow?: boolean }>();
+defineProps<{ mobile?: boolean }>();
 const { showDialog } = useDialog();
 let settingsDialog: { close: () => void } | undefined;
 
@@ -35,7 +29,6 @@ const links = [
   { name: 'home', label: 'Trang chủ', icon: HouseIcon },
   { name: 'transactions', label: 'Thu chi', icon: ArrowLeftRightIcon },
   { name: 'ledgers', label: 'Sổ tài sản', icon: WalletIcon },
-  { name: 'chat', label: 'Trợ lý', icon: MessageCircleIcon },
 ];
 </script>
 
@@ -44,14 +37,14 @@ const links = [
     :aria-label="mobile ? 'Điều hướng trên điện thoại' : 'Điều hướng chính'"
     :class="
       mobile
-        ? `${inFlow ? 'relative shrink-0' : 'fixed inset-x-0 bottom-0'} z-40 border-t bg-background pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] sm:hidden`
+        ? 'fixed inset-x-0 bottom-0 z-40 border-t bg-background pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] sm:hidden'
         : 'hidden sm:block'
     "
   >
     <div
       :class="
         mobile
-          ? 'mx-auto grid max-w-md grid-cols-5 px-2 py-2'
+          ? 'mx-auto grid max-w-md grid-cols-4 px-2 py-2'
           : 'flex items-center gap-1 text-sm font-medium'
       "
     >

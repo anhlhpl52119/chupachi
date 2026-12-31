@@ -14,7 +14,7 @@ import type { Static } from 'typebox';
 
 import config from '../../config';
 import type TransactionService from '../transactions/service';
-import { ConversationRepository, MAX_TURNS } from './conversation';
+import { ConversationRepository, MAX_TURNS } from './repository';
 import type { ChatBody, ConversationParams } from './schema';
 import { streamChat } from './service';
 
@@ -146,7 +146,7 @@ class AgentHandler {
     private readonly svc: TransactionService,
     private readonly model?: LanguageModel,
   ) {
-    this.conversations = new ConversationRepository(app.db);
+    this.conversations = new ConversationRepository(app.db, app.cache);
   }
 
   public create = async (req: FastifyRequest) => ({

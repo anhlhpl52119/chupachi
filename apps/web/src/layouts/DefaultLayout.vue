@@ -1,22 +1,32 @@
 <script setup lang="ts">
-import { BellIcon } from '@lucide/vue';
+import { BellIcon, MessageCircleIcon } from '@lucide/vue';
+import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 import AppNavbar from '@/components/AppNavbar.vue';
+import ChatPanel from '@/components/ChatPanel.vue';
 import { Button } from '@/components/ui/button';
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@/components/ui/drawer';
 
 const route = useRoute();
+const chatOpen = ref(false);
+watch(
+  () => route.fullPath,
+  () => {
+    chatOpen.value = false;
+  },
+);
 </script>
 
 <template>
-  <div
-    :class="
-      route.name === 'chat'
-        ? 'flex h-dvh flex-col overflow-hidden bg-background text-foreground'
-        : 'min-h-dvh bg-background text-foreground'
-    "
-  >
-    <header v-if="route.name !== 'chat'" class="pt-[env(safe-area-inset-top)]">
+  <div class="min-h-dvh bg-background text-foreground">
+    <header class="pt-[env(safe-area-inset-top)]">
       <div
         class="mx-auto flex min-h-8 max-w-5xl items-center justify-between gap-4 px-5 pr-[max(1.25rem,env(safe-area-inset-right))] pl-[max(1.25rem,env(safe-area-inset-left))] sm:px-8"
       >
@@ -39,15 +49,34 @@ const route = useRoute();
     </div>
 
     <div
-      :class="
-        route.name === 'chat'
-          ? 'flex min-h-0 flex-1 flex-col pt-[env(safe-area-inset-top)] sm:pt-0'
-          : 'pr-[env(safe-area-inset-right)] pb-[calc(5rem+env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] sm:pb-0'
-      "
+      class="pr-[env(safe-area-inset-right)] pb-[calc(5rem+env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] sm:pb-0"
     >
       <slot />
     </div>
 
-    <AppNavbar mobile :in-flow="route.name === 'chat'" />
+    <AppNavbar mobile />
+
+    <Drawer v-model:open="chatOpen">
+      <DrawerTrigger as-child>
+        <Button
+          type="button"
+          size="icon"
+          class="fixed right-[max(1.25rem,env(safe-area-inset-right))] bottom-[calc(6rem+env(safe-area-inset-bottom))] size-14 rounded-full shadow-lg sm:bottom-6"
+          aria-label="Mở trợ lý Chupachi"
+        >
+          <MessageCircleIcon aria-hidden="true" />
+        </Button>
+      </DrawerTrigger>
+      <DrawerContent
+        :style="{ display: chatOpen ? undefined : 'none' }"
+        force-mount
+        :show-handle="false"
+        class="mx-auto h-dvh overflow-hidden pb-[env(safe-area-inset-bottom)] data-[swipe-direction=down]:mt-0 data-[swipe-direction=down]:max-h-dvh sm:h-[min(85dvh,48rem)] sm:max-w-2xl sm:data-[swipe-direction=down]:max-h-[85dvh]"
+      >
+        <DrawerTitle class="sr-only">Trợ lý Chupachi</DrawerTitle>
+        <DrawerDescription class="sr-only">Cùng bạn ghi chép thu chi.</DrawerDescription>
+        <ChatPanel @navigate="chatOpen = false" />
+      </DrawerContent>
+    </Drawer>
   </div>
 </template>
