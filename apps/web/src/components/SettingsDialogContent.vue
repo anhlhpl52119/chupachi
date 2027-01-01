@@ -4,6 +4,7 @@ import { useToggle } from '@vueuse/core';
 import { AvatarFallback, AvatarImage, AvatarRoot } from 'reka-ui';
 import { shallowRef } from 'vue';
 
+import PushSettings from '@/components/PushSettings.vue';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -87,6 +88,7 @@ async function logout() {
         </ToggleGroupItem>
       </ToggleGroup>
     </div>
+    <PushSettings v-if="isAuthenticated" />
     <p v-if="logoutError" role="alert" class="text-sm text-destructive">
       Không thể đăng xuất lúc này. Vui lòng thử lại.
     </p>

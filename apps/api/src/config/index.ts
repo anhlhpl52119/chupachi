@@ -92,6 +92,10 @@ const EnvSchema = Type.Object({
   AI_GATEWAY_API_KEY: Type.Optional(Type.String()),
   AI_GATEWAY_MODEL: Type.String({ default: 'reflection/beam-contributor', minLength: 1 }),
 
+  VAPID_PUBLIC_KEY: Type.Optional(Type.String()),
+  VAPID_PRIVATE_KEY: Type.Optional(Type.String()),
+  VAPID_SUBJECT: Type.Optional(Type.String()),
+
   JWT_PRIVATE_KEY: Type.Optional(Type.String()),
   JWT_PUBLIC_KEY: Type.Optional(Type.String()),
   AUTH_ACCESS_TOKEN_TTL: Type.Number({ default: 600 }),
@@ -189,6 +193,7 @@ interface AppConfig {
   bodyLimit: number;
   logRedactPaths: string[];
   auth: AuthConfig;
+  push: { publicKey?: string; privateKey?: string; subject?: string };
   aiGateway: { apiKey?: string; model: string };
   cors: FastifyCorsOptions;
   csp: {
@@ -277,6 +282,11 @@ const config: AppConfig = {
     '*.secretKey',
     '*.apiKey',
   ],
+  push: {
+    publicKey: env.VAPID_PUBLIC_KEY,
+    privateKey: env.VAPID_PRIVATE_KEY,
+    subject: env.VAPID_SUBJECT,
+  },
   aiGateway: { apiKey: env.AI_GATEWAY_API_KEY, model: env.AI_GATEWAY_MODEL },
   auth: {
     accessTokenTtlSeconds: env.AUTH_ACCESS_TOKEN_TTL,

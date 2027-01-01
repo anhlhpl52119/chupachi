@@ -5,7 +5,7 @@
 # Targets are grouped into the sections below:
 #
 #   1. Help & Environment     — help, check-env, init
-#   2. Certificates & Keys    — jwt, tls
+#   2. Certificates & Keys    — jwt, tls, vapid
 #   3. Docker Lifecycle       — up, down, fresh, dev, enter, log
 #   4. Database & Migrations  — db-migrate, db-reset, db-seed, db-types, …
 #   5. Quality & CI           — check, format, typecheck, test
@@ -46,6 +46,7 @@ init:
 	$(MAKE) tls
 	$(MAKE) jwt
 	bun install --frozen-lockfile
+	$(MAKE) vapid
 	docker compose down --remove-orphans
 	COMPOSE_BAKE=true docker compose build --no-cache
 	docker compose up -d --build -V
@@ -58,7 +59,11 @@ init:
 #    decodes them at boot (config/env.ts), so no key files ship anywhere.
 # ═══════════════════════════════════════════════════════════════════════════
 
-.PHONY: jwt tls
+.PHONY: jwt tls vapid
+## vapid: Generate Web Push keys in .env if not already configured
+vapid: check-env
+	@bun scripts/init-vapid.ts
+
 ## jwt: Generate ES256 JWT keys and write them into .env as base64 values
 jwt:
 	@echo "Generating JWT keys..."

@@ -27,8 +27,8 @@ async function fastifyDb(app: FastifyInstance, opts: PoolConfig) {
   const pool = new Pool(opts);
   const db = new Kysely<DB>({
     dialect: new PostgresDialect({ pool }),
+    // Query parameters may contain push subscription credentials and endpoints.
     plugins: [new DeduplicateJoinsPlugin()],
-    log: conf.isDevEnvironment ? ['query', 'error'] : ['error'],
   });
 
   try {
