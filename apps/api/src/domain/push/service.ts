@@ -35,6 +35,9 @@ export function validEndpoint(endpoint: string): boolean {
 // Resolve at connection time, not at registration, to reject private or reserved
 // addresses even if DNS changes between validation and delivery.
 const agent = new https.Agent({
+  // The custom lookup returns one vetted address, not the array required when
+  // automatic IPv4/IPv6 selection requests all addresses.
+  autoSelectFamily: false,
   lookup(host, _options, callback) {
     lookup(host, { all: true }, (error, addresses) => {
       if (error) return callback(error, '', 0);
