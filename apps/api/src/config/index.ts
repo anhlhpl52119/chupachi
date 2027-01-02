@@ -10,8 +10,6 @@ import type { ConstructorOptions } from 'pg-boss';
 import { Type } from 'typebox';
 import { Value } from 'typebox/value';
 
-export const HEALTH_CHECK_ROUTE = '/status';
-
 const EnvSchema = Type.Object({
   NODE_ENV: Type.Union(
     [Type.Literal('development'), Type.Literal('production'), Type.Literal('test')],
@@ -389,7 +387,7 @@ const config: AppConfig = {
     message: env.UNDER_PRESSURE_MESSAGE,
     retryAfter: env.RETRY_AFTER,
     exposeStatusRoute: {
-      url: HEALTH_CHECK_ROUTE,
+      url: '/status',
       routeOpts: {},
       routeResponseSchemaOpts: {
         metrics: {
