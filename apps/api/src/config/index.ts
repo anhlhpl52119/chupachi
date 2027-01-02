@@ -10,6 +10,8 @@ import type { ConstructorOptions } from 'pg-boss';
 import { Type } from 'typebox';
 import { Value } from 'typebox/value';
 
+export const HEALTH_CHECK_ROUTE = '/status';
+
 const EnvSchema = Type.Object({
   NODE_ENV: Type.Union(
     [Type.Literal('development'), Type.Literal('production'), Type.Literal('test')],
@@ -21,6 +23,20 @@ const EnvSchema = Type.Object({
   HOST: Type.String({ default: '0.0.0.0' }),
   PORT: Type.Number({ default: 3000, minimum: 1, maximum: 65535 }),
   CORS_ORIGINS: Type.String({ default: '' }),
+
+  LOG_LEVEL: Type.Union(
+    [
+      Type.Literal('trace'),
+      Type.Literal('debug'),
+      Type.Literal('info'),
+      Type.Literal('warn'),
+      Type.Literal('error'),
+      Type.Literal('fatal'),
+      Type.Literal('silent'),
+    ],
+    { default: 'info' },
+  ),
+  LOG_HEALTH_CHECKS: Type.Boolean({ default: false }),
 
   SERVER_TLS_CERT: Type.Optional(Type.String()),
   SERVER_TLS_KEY: Type.Optional(Type.String()),
@@ -191,6 +207,7 @@ interface AppConfig {
   keepAliveTimeout: number;
   requestTimeout: number;
   bodyLimit: number;
+  logLevel: (typeof env)['LOG_LEVEL'];
   logRedactPaths: string[];
   auth: AuthConfig;
   push: { publicKey?: string; privateKey?: string; subject?: string };
@@ -269,6 +286,7 @@ const config: AppConfig = {
   keepAliveTimeout: env.SERVER_KEEP_ALIVE_TIMEOUT,
   requestTimeout: env.SERVER_REQUEST_TIMEOUT,
   bodyLimit: env.SERVER_BODY_LIMIT,
+  logLevel: env.LOG_LEVEL,
   logRedactPaths: [
     'req.headers.authorization',
     'req.headers.cookie',
@@ -371,6 +389,7 @@ const config: AppConfig = {
     message: env.UNDER_PRESSURE_MESSAGE,
     retryAfter: env.RETRY_AFTER,
     exposeStatusRoute: {
+      url: HEALTH_CHECK_ROUTE,
       routeOpts: {},
       routeResponseSchemaOpts: {
         metrics: {

@@ -2,13 +2,14 @@ import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import closeWithGrace from 'close-with-grace';
 import fastify, { type FastifyError, type FastifyInstance, type RawServerBase } from 'fastify';
 
-import conf from './config';
+import conf, { HEALTH_CHECK_ROUTE } from './config';
 import cache from './plugins/cache';
 import db from './plugins/db';
 import inputGuard from './plugins/input-guard';
 import jwt from './plugins/jwt';
 import mailer from './plugins/mailer';
 import queue from './plugins/queue';
+import { RequestLogController, serializePinoError } from './plugins/request-logging';
 import schemaScanner from './plugins/schema-scanner';
 import storage from './plugins/storage';
 import routes from './routes';
@@ -35,19 +36,27 @@ const devLogger = {
 
 export const createServer = async () => {
   const { serverTlsCert: cert, serverTlsKey: key } = conf;
+  const requestLogging = new RequestLogController({
+    enabled: !conf.isTestEnvironment,
+    healthCheckRoute: HEALTH_CHECK_ROUTE,
+    logHealthChecks: true,
+  });
   const options = {
     trustProxy: true,
+    genReqId: () => Bun.randomUUIDv7(),
     requestTimeout: conf.requestTimeout,
     keepAliveTimeout: conf.keepAliveTimeout,
     bodyLimit: conf.bodyLimit,
     logger: {
+      level: conf.logLevel,
       transport: conf.isDevEnvironment ? devLogger : undefined,
+      serializers: { err: serializePinoError },
       redact: {
         paths: conf.logRedactPaths,
         censor: '[redacted]',
       },
     },
-    disableRequestLogging: conf.isTestEnvironment,
+    logController: requestLogging,
   };
 
   if (cert && key) {
@@ -57,14 +66,19 @@ export const createServer = async () => {
         http2: true,
         https: { allowHTTP1: true, cert, key },
       }),
+      requestLogging,
     );
   }
 
-  return configureServer(fastify(options));
+  return configureServer(fastify(options), requestLogging);
 };
 
-const configureServer = async <Server extends RawServerBase>(instance: FastifyInstance<Server>) => {
+const configureServer = async <Server extends RawServerBase>(
+  instance: FastifyInstance<Server>,
+  requestLogging: RequestLogController,
+) => {
   const app = instance.withTypeProvider<TypeBoxTypeProvider>();
+  requestLogging.attach(app);
 
   if (conf.isDevEnvironment && Array.isArray(conf.cors.origin)) {
     conf.cors.origin.push(/^https?:\/\/localhost(:\d{1,5})?$/);
@@ -72,9 +86,8 @@ const configureServer = async <Server extends RawServerBase>(instance: FastifyIn
     conf.cors.origin.push(/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/);
   }
 
-  // 4xx keep their message (clients need it); 5xx are logged in full and
-  // genericized so internals never leak, with the request id echoed back
-  // for log correlation.
+  // 4xx keep their client-facing message. The request logger records sanitized
+  // 5xx diagnostics; the client receives only a generic message and correlation ID.
   app.setErrorHandler<FastifyError>((error, request, reply) => {
     const statusCode = error.statusCode ?? (reply.statusCode >= 400 ? reply.statusCode : 500);
 
@@ -95,7 +108,6 @@ const configureServer = async <Server extends RawServerBase>(instance: FastifyIn
       return;
     }
 
-    request.log.error({ err: error, reqId: request.id }, 'Unhandled server error');
     reply.code(statusCode).send({
       error: true,
       statusCode,
@@ -172,7 +184,7 @@ const configureServer = async <Server extends RawServerBase>(instance: FastifyIn
   const closeListeners = closeWithGrace({ delay: 2000 }, async ({ signal, err }) => {
     app.log.info('Graceful shutdown initiated');
     if (err) {
-      app.log.error(err);
+      app.log.error({ err }, 'Server shutting down due to an error');
     } else {
       app.log.info(`${signal} received, shutting down server`);
     }
