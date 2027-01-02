@@ -2,7 +2,7 @@ import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import closeWithGrace from 'close-with-grace';
 import fastify, { type FastifyError, type FastifyInstance, type RawServerBase } from 'fastify';
 
-import conf, { HEALTH_CHECK_ROUTE } from './config';
+import conf from './config';
 import cache from './plugins/cache';
 import db from './plugins/db';
 import inputGuard from './plugins/input-guard';
@@ -38,7 +38,7 @@ export const createServer = async () => {
   const { serverTlsCert: cert, serverTlsKey: key } = conf;
   const requestLogging = new RequestLogController({
     enabled: !conf.isTestEnvironment,
-    healthCheckRoute: HEALTH_CHECK_ROUTE,
+    healthCheckRoute: '/status',
     logHealthChecks: true,
   });
   const options = {
